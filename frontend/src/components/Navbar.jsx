@@ -12,6 +12,7 @@ export default function Navbar() {
     { to: '/education', label: t.nav.education },
     { to: '/plate', label: t.nav.plate },
     { to: '/games', label: t.nav.games },
+    { to: '/videos', label: t.nav.videos },
     { to: '/planner', label: t.nav.planner },
     { to: '/parents', label: t.nav.parents },
     { to: '/dashboard', label: t.nav.dashboard }

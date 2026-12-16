@@ -6,6 +6,7 @@ import {
   CheckSquare,
   Edit3,
   Plus,
+  RefreshCw,
   Square,
   Users
 } from 'lucide-react';
@@ -36,6 +37,7 @@ export default function WorkerDashboardPage() {
   const [loginForm, setLoginForm] = useState({ worker_code: 'AWW-DEMO-01', passcode: '' });
   const [loggingIn, setLoggingIn] = useState(false);
   const [savingActivity, setSavingActivity] = useState(false);
+  const [updatingActivityId, setUpdatingActivityId] = useState(null);
   const [savingChild, setSavingChild] = useState(false);
   const [savingChildUpdate, setSavingChildUpdate] = useState(false);
   const [activityTitle, setActivityTitle] = useState('');
@@ -129,8 +131,10 @@ export default function WorkerDashboardPage() {
   };
 
   const toggleActivity = async (id) => {
+    if (updatingActivityId !== null) return;
     setError('');
     setSuccess('');
+    setUpdatingActivityId(id);
     try {
       const updated = await api.toggleActivity(id);
       setActivities((current) =>
@@ -141,6 +145,8 @@ export default function WorkerDashboardPage() {
     } catch (err) {
       clearExpiredSession(err);
       setError(err.message || t.dashboard.activityUpdateError);
+    } finally {
+      setUpdatingActivityId(null);
     }
   };
 
@@ -364,8 +370,19 @@ export default function WorkerDashboardPage() {
                 <span className="eyebrow">{t.dashboard.learningEyebrow}</span>
                 <h2>{t.dashboard.activityTracker}</h2>
               </div>
-              <span className="panel-icon panel-icon-green"><Activity size={20} /></span>
+              <div className="dashboard-panel-actions">
+                <button
+                  type="button"
+                  className="activity-refresh-button"
+                  onClick={loadDashboard}
+                  disabled={loading || updatingActivityId !== null}
+                >
+                  <RefreshCw size={15} /> {t.dashboard.refreshActivities}
+                </button>
+                <span className="panel-icon panel-icon-green"><Activity size={20} /></span>
+              </div>
             </div>
+            <p className="activity-tracker-help">{t.dashboard.activityTrackerHelp}</p>
             <form className="dashboard-add-form" onSubmit={addActivity}>
               <input
                 type="text"
@@ -383,33 +400,32 @@ export default function WorkerDashboardPage() {
               </button>
             </form>
             <div className="activity-list">
-              {activities.map((activity) => (
-                <button
-                  key={activity.id}
-                  type="button"
-                  className={`activity-row ${activity.is_completed ? 'is-complete' : ''}`}
-                  onClick={() => toggleActivity(activity.id)}
-                  aria-pressed={activity.is_completed}
-                >
-                  {activity.is_completed
-                    ? <CheckSquare size={20} aria-hidden="true" />
-                    : <Square size={20} aria-hidden="true" />}
-                  <span className="activity-row-copy">
-                    <strong>{activity.title}</strong>
-                    <small>
-                      {activity.target_group === 'Children ages 3–6'
-                        ? t.dashboard.childrenGroup
-                        : activity.target_group}
-                      {' · '}
-                      {activity.scheduled_label === 'Sample activity'
-                        ? t.dashboard.sampleActivity
-                        : activity.scheduled_label === 'Added by worker'
-                          ? t.dashboard.addedByWorker
-                          : activity.scheduled_label}
-                    </small>
-                  </span>
-                </button>
-              ))}
+              {activities.map((activity) => {
+                const guide = t.dashboard.activityGuides?.[activity.title];
+                return (
+                  <button
+                    key={activity.id}
+                    type="button"
+                    className={`activity-row ${activity.is_completed ? 'is-complete' : ''}`}
+                    onClick={() => toggleActivity(activity.id)}
+                    disabled={updatingActivityId !== null}
+                    aria-pressed={activity.is_completed}
+                    aria-busy={updatingActivityId === activity.id}
+                  >
+                    {activity.is_completed
+                      ? <CheckSquare size={20} aria-hidden="true" />
+                      : <Square size={20} aria-hidden="true" />}
+                    {guide && <span className="activity-kid-emoji" aria-hidden="true">{guide.emoji}</span>}
+                    <span className="activity-row-copy">
+                      <strong>{guide?.title || activity.title}</strong>
+                      {guide && <small className="activity-kid-prompt">{guide.prompt}</small>}
+                    </span>
+                    <span className={`activity-row-status ${activity.is_completed ? 'complete' : ''}`}>
+                      {activity.is_completed ? t.dashboard.activityCompleted : t.dashboard.activityPending}
+                    </span>
+                  </button>
+                );
+              })}
               {activities.length === 0 && <p>{t.dashboard.noActivities}</p>}
             </div>
           </section>
