@@ -6,6 +6,7 @@ export const translations = {
       education: 'Nutrition',
       plate: 'Food Plate',
       games: 'Games',
+      videos: 'Story Videos',
       planner: 'Meal Planner',
       parents: 'Parents',
       dashboard: 'Worker Dashboard'
@@ -288,6 +289,7 @@ export const translations = {
       education: 'ಪೋಷಣೆ ಶಿಕ್ಷಣ',
       plate: 'ಆಹಾರ ತಟ್ಟೆ',
       games: 'ಆಟಗಳು',
+      videos: 'ಕಥಾ ವೀಡಿಯೊಗಳು',
       planner: 'ಆಹಾರ ಯೋಜನೆ',
       parents: 'ಪೋಷಕರ ಮಾಹಿತಿ',
       dashboard: 'ಕಾರ್ಯಕರ್ತರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್'
