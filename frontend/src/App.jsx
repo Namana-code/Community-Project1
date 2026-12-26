@@ -10,7 +10,6 @@ import FoodLearningGamesPage from './pages/FoodLearningGamesPage';
 import WeeklyMealPlannerPage from './pages/WeeklyMealPlannerPage';
 import ParentAwarenessPage from './pages/ParentAwarenessPage';
 import WorkerDashboardPage from './pages/WorkerDashboardPage';
-import StoryVideosPage from './pages/StoryVideosPage';
 
 export default function App() {
   return (
@@ -23,7 +22,6 @@ export default function App() {
             <Route path="/education" element={<NutritionEducationPage />} />
             <Route path="/plate" element={<HealthyFoodPlatePage />} />
             <Route path="/games" element={<FoodLearningGamesPage />} />
-            <Route path="/videos" element={<StoryVideosPage />} />
             <Route path="/planner" element={<WeeklyMealPlannerPage />} />
             <Route path="/parents" element={<ParentAwarenessPage />} />
             <Route path="/dashboard" element={<WorkerDashboardPage />} />
