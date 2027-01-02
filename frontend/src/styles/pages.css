@@ -1304,6 +1304,15 @@
   box-shadow: var(--shadow-md);
 }
 
+.story-native-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  background: #101714;
+  object-fit: contain;
+}
+
 .story-player-frame:fullscreen {
   display: flex;
   width: 100vw;

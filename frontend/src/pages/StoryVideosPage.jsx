@@ -1,9 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Maximize, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import React, { useState } from 'react';
 import SectionHeader from '../components/SectionHeader';
 import { useLanguage } from '../services/LanguageContext';
-
-const SCENE_SECONDS = 7;
 
 const STORY_CONTENT = {
   en: {
@@ -28,6 +25,7 @@ const STORY_CONTENT = {
     sometimesLabel: 'Sometimes foods',
     stories: [
       {
+        videoSrc: 'video1.mp4',
         title: 'Mittu and Amma Make a Rainbow Plate',
         summary: 'Mittu, her brother and Amma make a colourful family lunch together.',
         moral: 'A mix of familiar foods makes a lovely everyday meal. Chips can be enjoyed sometimes, not instead of lunch.',
@@ -41,6 +39,7 @@ const STORY_CONTENT = {
         ]
       },
       {
+        videoSrc: 'video2.mp4',
         title: 'Appa, the Kids and the Fruit Picnic',
         summary: 'Appa and the children pack a simple snack before heading to the park.',
         moral: 'Choose water when you are thirsty. Fruit is a tasty everyday snack; fizzy drinks and sweets are for sometimes.',
@@ -77,6 +76,7 @@ const STORY_CONTENT = {
     sometimesLabel: 'ಅಪರೂಪಕ್ಕೆ ತಿನ್ನುವ ಆಹಾರ',
     stories: [
       {
+        videoSrc: 'video1.mp4',
         title: 'ಮಿಠು ಮತ್ತು ಅಮ್ಮನ ಮಳೆಬಿಲ್ಲು ತಟ್ಟೆ',
         summary: 'ಮಿಠು, ಅವಳ ತಮ್ಮ ಮತ್ತು ಅಮ್ಮ ಸೇರಿ ಬಣ್ಣದ ಊಟ ತಯಾರಿಸುತ್ತಾರೆ.',
         moral: 'ಪರಿಚಿತ ಆಹಾರಗಳ ಮಿಶ್ರಣ ಒಳ್ಳೆಯ ದೈನಂದಿನ ಊಟವಾಗುತ್ತದೆ. ಚಿಪ್ಸ್ ಅನ್ನು ಅಪರೂಪಕ್ಕೆ ತಿನ್ನಿ; ಊಟದ ಬದಲಾಗಿ ಅಲ್ಲ.',
@@ -90,6 +90,7 @@ const STORY_CONTENT = {
         ]
       },
       {
+        videoSrc: 'video2.mp4',
         title: 'ಅಪ್ಪ, ಮಕ್ಕಳು ಮತ್ತು ಹಣ್ಣಿನ ವಿಹಾರ',
         summary: 'ಅಪ್ಪ ಮತ್ತು ಮಕ್ಕಳು ಉದ್ಯಾನವನಕ್ಕೆ ಹೋಗುವ ಮೊದಲು ತಿಂಡಿ ಸಿದ್ಧಪಡಿಸುತ್ತಾರೆ.',
         moral: 'ಬಾಯಾರಿಕೆಯಾದಾಗ ನೀರು ಕುಡಿಯಿರಿ. ಹಣ್ಣು ದೈನಂದಿನ ತಿಂಡಿ; ನೊರೆ ಪಾನೀಯ ಮತ್ತು ಸಿಹಿತಿಂಡಿ ಅಪರೂಪಕ್ಕೆ ಮಾತ್ರ.',
@@ -106,144 +107,22 @@ const STORY_CONTENT = {
   }
 };
 
-function formatTime(seconds) {
-  const wholeSeconds = Math.floor(seconds);
-  return `${Math.floor(wholeSeconds / 60)}:${String(wholeSeconds % 60).padStart(2, '0')}`;
-}
-
-function StoryPlayer({ story, copy, lang }) {
-  const [currentTime, setCurrentTime] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [narrationEnabled, setNarrationEnabled] = useState(true);
-  const [captionsEnabled, setCaptionsEnabled] = useState(true);
-  const frameRef = useRef(null);
-  const duration = story.scenes.length * SCENE_SECONDS;
-  const sceneIndex = Math.min(Math.floor(currentTime / SCENE_SECONDS), story.scenes.length - 1);
-  const scene = story.scenes[sceneIndex];
-
-  useEffect(() => {
-    if (!isPlaying) return undefined;
-    const timer = window.setInterval(() => {
-      setCurrentTime((time) => {
-        const nextTime = Math.min(time + 0.25, duration);
-        if (nextTime >= duration) {
-          window.setTimeout(() => setIsPlaying(false), 0);
-        }
-        return nextTime;
-      });
-    }, 250);
-    return () => window.clearInterval(timer);
-  }, [isPlaying, duration]);
-
-  useEffect(() => {
-    if (!isPlaying || !narrationEnabled || !('speechSynthesis' in window)) return undefined;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(`${scene.title}. ${scene.text}`);
-    utterance.lang = lang === 'kn' ? 'kn-IN' : 'en-IN';
-    utterance.rate = 0.82;
-    utterance.pitch = 1.08;
-    window.speechSynthesis.speak(utterance);
-    return () => window.speechSynthesis.cancel();
-  }, [sceneIndex, isPlaying, narrationEnabled, lang, scene.title, scene.text]);
-
-  useEffect(() => () => {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-  }, []);
-
-  const togglePlayback = () => {
-    if (currentTime >= duration) {
-      setCurrentTime(0);
-      setIsPlaying(true);
-    } else {
-      setIsPlaying((playing) => !playing);
-    }
-  };
-
-  const replay = () => {
-    setCurrentTime(0);
-    setIsPlaying(true);
-  };
-
-  const toggleFullscreen = () => {
-    if (document.fullscreenElement) {
-      document.exitFullscreen();
-    } else {
-      frameRef.current?.requestFullscreen?.();
-    }
-  };
+function StoryPlayer({ story, copy }) {
+  const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const videoUrl = `${baseUrl}/videos/${story.videoSrc}`;
 
   return (
-    <div className="story-player-frame" ref={frameRef} aria-label={copy.videoLabel}>
-      <div className={`story-screen scene-${sceneIndex + 1}`}>
-        <div className="story-sun" aria-hidden="true" />
-        <div className="story-cloud story-cloud-one" aria-hidden="true" />
-        <div className="story-cloud story-cloud-two" aria-hidden="true" />
-        <div className="story-family" aria-hidden="true">
-          {scene.cast.map((character, index) => (
-            <span className={`story-family-character character-${index + 1}`} key={`${character}-${index}`}>
-              {character}
-            </span>
-          ))}
-        </div>
-        <div className="story-prop" aria-hidden="true">{scene.emoji}</div>
-        {captionsEnabled && (
-          <div className="story-caption" aria-live="polite">
-            <strong>{scene.title}</strong>
-            <span>{scene.text}</span>
-          </div>
-        )}
-        {!isPlaying && currentTime === 0 && (
-          <button type="button" className="story-big-play" onClick={togglePlayback} aria-label={copy.play}>
-            <Play size={34} fill="currentColor" />
-          </button>
-        )}
-        <div className="story-player-controls">
-          <input
-            className="story-timeline"
-            type="range"
-            min="0"
-            max={duration}
-            step="0.1"
-            value={currentTime}
-            onChange={(event) => setCurrentTime(Number(event.target.value))}
-            aria-label="Video progress"
-            style={{ '--story-progress': `${(currentTime / duration) * 100}%` }}
-          />
-          <div className="story-control-row">
-            <div className="story-control-group">
-              <button type="button" onClick={togglePlayback} aria-label={isPlaying ? copy.pause : copy.play}>
-                {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
-              </button>
-              <button type="button" onClick={replay} aria-label={copy.replay}>
-                <RotateCcw size={18} />
-              </button>
-              <span className="story-timecode">{formatTime(currentTime)} / {formatTime(duration)}</span>
-            </div>
-            <div className="story-control-group">
-              <button
-                type="button"
-                onClick={() => setNarrationEnabled((enabled) => !enabled)}
-                aria-label={narrationEnabled ? copy.narrationOn : copy.narrationOff}
-                title={narrationEnabled ? copy.narrationOn : copy.narrationOff}
-              >
-                {narrationEnabled ? <Volume2 size={19} /> : <VolumeX size={19} />}
-              </button>
-              <button
-                type="button"
-                className={captionsEnabled ? 'story-cc active' : 'story-cc'}
-                onClick={() => setCaptionsEnabled((enabled) => !enabled)}
-                aria-label={captionsEnabled ? copy.captionsOn : copy.captionsOff}
-                title={captionsEnabled ? copy.captionsOn : copy.captionsOff}
-              >
-                CC
-              </button>
-              <button type="button" onClick={toggleFullscreen} aria-label={copy.fullscreen} title={copy.fullscreen}>
-                <Maximize size={19} />
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="story-player-frame" aria-label={copy.videoLabel}>
+      <video
+        className="story-native-video"
+        src={videoUrl}
+        controls
+        preload="metadata"
+        playsInline
+        aria-label={story.title}
+      >
+        {copy.videoLabel}
+      </video>
     </div>
   );
 }
@@ -265,7 +144,7 @@ export default function StoryVideosPage() {
         />
         <div className="story-watch-layout">
           <section className="story-video-main">
-            <StoryPlayer key={`${lang}-${activeStoryIndex}`} story={story} copy={copy} lang={lang} />
+            <StoryPlayer key={`${lang}-${activeStoryIndex}`} story={story} copy={copy} />
             <h2 className="story-video-title">{story.title}</h2>
             <div className="story-channel-line">
               <span className="story-channel-avatar" aria-hidden="true">🌱</span>
@@ -303,7 +182,7 @@ export default function StoryVideosPage() {
                 <span className={`story-thumbnail story-thumb-${index + 1}`} aria-hidden="true">
                   <span>{index === 0 ? '👩‍👧‍👦' : '👨‍👧‍👦'}</span>
                   <span>{index === 0 ? '🥗' : '🍌'}</span>
-                  <small>0:{String(item.scenes.length * SCENE_SECONDS).padStart(2, '0')}</small>
+                  <small>{copy.storyLabel} {index + 1}</small>
                 </span>
                 <span className="story-playlist-copy">
                   <strong>{item.title}</strong>
